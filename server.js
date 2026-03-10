@@ -2,19 +2,27 @@ require("dotenv").config();
 const express = require("express");
 const connectDB = require("./src/config/database");
 const User = require("./src/models/user.model");
+const { validateSignUpData } = require("./src/utils/validation");
+const bcrypt = require("bcrypt");
+const authRouter = require("./src/routes/auth.routes");
+const cookieParser = require("cookie-parser");
 const app = express();
-
+const jwt = require("jsonwebtoken");
+const { userAuth } = require("./src/middlewares/auth.middleware");
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use("/", authRouter);
+app.use(cookieParser());
 
-//Get user by email
+//Get single user by email
 app.get("/user", async (req, res) => {
-  const { emailId } = req.body;
+  // const { emailId } = req.body; //IMPROVEMENT : DO NOT USE req.body in GET request, either query or params
+  const { emailId } = req.query;
 
   try {
-    const user = await User.find({ emailId });
-    if (user.length === 0) {
+    const user = await User.findOne({ emailId }); //use findOne instead of find for single user, findOne return null or object
+    if (!user) {
       res.status(404).send("User not found");
     } else {
       console.log(user);
@@ -42,13 +50,36 @@ app.get("/feed", async (req, res) => {
   }
 });
 
-//delete user from the db
-app.delete("/user", async (req, res) => {
-  const userId = req.body?.userId;
+//fetch profile data
+app.get("/profile", userAuth, async (req, res) => {
   try {
-    const user = await User.findByIdAndDelete({ _id: userId });
-    if (user.length === 0) {
-      res.status(404).send("No user found");
+    const user = req.user;
+    res.send(user);
+  } catch (error) {
+    console.log("Error:", error.message);
+    res.status(400).send("ERROR : " + error.message);
+  }
+});
+
+app.post("/sendConnectionRequest",userAuth,  async (req, res) => {
+  try {
+    const user = req.user;
+    res.send(user.firstName + " Connection request sent!")
+  } catch (error) {
+    console.log("Error:", error.message);
+    res.status(400).send("ERROR : " + error.message);
+  }
+});
+
+//delete user from the db
+app.delete("/user/:id", async (req, res) => {
+  // const userId = req.body?.userId; //IMPROVEMENT: DELETE Route Should Use Params
+  const userId = req.params?.id;
+  try {
+    const user = await User.findByIdAndDelete({ userId }); // findByIdAndDelete() returns null if not found
+    //  if (user.length === 0) { //IMPROVEMENT : returns null if not found
+    if (!user) {
+      res.status(404).send("User not found");
     } else {
       console.log(user);
       res.status(200).send(user);
@@ -60,33 +91,42 @@ app.delete("/user", async (req, res) => {
 });
 
 //Update the user from the db
-app.patch("/user", async (req, res) => {
-  const userId = req.body.userId;
-  const updateData = req.body;
+app.patch("/user/:userId", async (req, res) => {
+  // const userId = req.body.userId;
+  const userId = req.params?.userId;
+  console.log("params", req.params);
+  const allowedUpdates = [
+    "firstName",
+    "lastName",
+    "experienceInYears",
+    "gender",
+    "skills",
+    "github",
+  ];
+  const data = req.body;
+
   try {
-    const user = await User.findByIdAndUpdate({ _id: userId }, updateData, {
-      returnDocument: "after",
+    const isAllowedUpdates = Object.keys(data).every((k) =>
+      allowedUpdates.includes(k),
+    );
+
+    if (!isAllowedUpdates) {
+      throw new Error("Update not allowed");
+    }
+    const user = await User.findByIdAndUpdate({ userId }, data, {
+      // returnDocument: "after",
+      new: true,
       runValidators: true,
     });
-    res.status(200).send("user updated successfully");
+    //IMPROVEMENT: check user exist or not
+    if (!user) {
+      throw new Error("User not found");
+    } else {
+      res.status(200).send("user updated successfully");
+    }
   } catch (error) {
     console.log("Error:", error.message);
     res.status(400).send("Error occurs while updating users" + error.message);
-  }
-});
-
-app.post("/signup", async (req, res) => {
-  const payload = req.body;
-  //creating a new instance of the User model
-  const user = new User(payload);
-
-  try {
-    const savedUser = await user.save();
-    console.log("user data", savedUser);
-    res.status(201).send("Data has been added successfully");
-  } catch (error) {
-    console.log("Error:", error.message);
-    res.status(400).send("Error occurs savings the data" + error.message);
   }
 });
 
