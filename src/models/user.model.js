@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
-const jwt = require("jsonwebtoken")
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema(
   {
@@ -28,7 +29,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
-      // select: false, //Password Should Not Be Returned
+      select: false, //Password Should Not Be Returned
       validate(value) {
         if (!validator.isStrongPassword(value)) {
           throw new Error("Enter a Strong Password " + value);
@@ -94,7 +95,7 @@ const userSchema = new mongoose.Schema(
 
 //Schema methods
 userSchema.methods.getJWT = async function () {
-  const user = this //this refers to the instance of User model
+  const user = this; //this refers to the instance of User model
   const token = await jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   });
@@ -102,12 +103,15 @@ userSchema.methods.getJWT = async function () {
   return token;
 };
 
-userSchema.methods.validatePassword = async function(passwordInputByUser){
-  const user = this
-  const passwordHash = user.password
-  const isPasswordValid = await bcrypt.compare(passwordInputByUser, passwordHash);
-  return isPasswordValid
-}
+userSchema.methods.validatePassword = async function (passwordInputByUser) {
+  const user = this;
+  const passwordHash = user.password;
+  const isPasswordValid = await bcrypt.compare(
+    passwordInputByUser,
+    passwordHash,
+  );
+  return isPasswordValid;
+};
 const User = mongoose.model("User", userSchema);
 
 module.exports = User;

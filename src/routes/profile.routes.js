@@ -1,22 +1,8 @@
-// const express = require("express");
+const express = require("express");
+const router = express.Router();
+const { userAuth } = require("../middlewares/auth.middleware");
+const { profileController } = require("../controllers/profile.controller");
 
-// const router = express.Router();
+router.get("/", userAuth, profileController);
 
-// router.get("/profile", async (req, res) => {
-//   try {
-//     const cookie = req.cookies;
-
-//     const { token } = cookie;
-
-//     console.log(cookie);
-
-//     res.send("profile fetched");
-//   } catch (error) {
-//     console.log("Error:", error.message);
-//     res
-//       .status(400)
-//       .send("Error occurs while fetching user profile" + error.message);
-//   }
-// });
-
-// module.exports = router;
+module.exports = router;
