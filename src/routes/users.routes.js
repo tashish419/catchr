@@ -3,7 +3,7 @@ const User = require("../models/user.model");
 const { userAuth } = require("../middlewares/auth.middleware");
 const router = express.Router();
 
-router.get("/users/feed", userAuth, async (req, res) => {
+router.get("/feed", userAuth, async (req, res) => {
   try {
     const users = await User.find({});
     if (users.length === 0) {
