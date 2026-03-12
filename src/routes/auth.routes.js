@@ -7,9 +7,11 @@ const { validateSignUpData } = require("../utils/validation");
 const {
   signupController,
   loginController,
+  logoutController,
 } = require("../controllers/auth.controller");
 
 router.post("/signup", signupController);
 router.post("/login", loginController);
+router.post("/logout", logoutController);
 
 module.exports = router;

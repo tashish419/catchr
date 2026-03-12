@@ -1,3 +1,7 @@
+const User = require("../models/user.model");
+const { validateSignUpData } = require("../utils/validation");
+const jwt = require("jsonwebtoken");
+
 const signupController = async (req, res) => {
   try {
     //validation of data
@@ -79,7 +83,18 @@ const loginController = async (req, res) => {
   }
 };
 
+const logoutController = async (req, res) => {
+  try {
+    res.clearCookie("token");
+    res.status(200).send("Logout successfully!");
+  } catch (error) {
+    console.log("Error:", error.message);
+    res.status(400).send("ERROR : " + error.message);
+  }
+};
+
 module.exports = {
-    signupController,
-    loginController
-}
+  signupController,
+  loginController,
+  logoutController,
+};

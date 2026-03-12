@@ -26,6 +26,17 @@
   1. Create userSchema methods to validate password, to create jwt for particular.
      How would you find the oppurtinity?
 
+- **Prevents XSS access to the token**
+  - When setting cookies for login:
+
+```javascript
+res.cookie("token", token, {
+  httpOnly: true,
+  secure: true, // enable in production
+  sameSite: "strict",
+});
+```
+
 # Schema methods
 
 - In mongoose, every model is a class and every document is an instance of that class.
@@ -87,10 +98,10 @@ userSchema.methods.validatePassword = async function (passwordInputByUser) {
 ```
 
 ## Why Schema Methods Are Used?
+
 1. Keep business logic inside the model
 2. Clean, reusable, readable code
 3. Prevents duplicate logic in controllers
-
 
 ## Schema Methods vs Static Methods
 
