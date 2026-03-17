@@ -121,7 +121,7 @@ Example : validatePassword : findByEmail
 ## profile
 
 - GET /profile
-- PATCH /profile
+- PATCH /profile/edit
 - PATCH /profile/password
 
 ## user

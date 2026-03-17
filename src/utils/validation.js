@@ -16,6 +16,27 @@ const validateSignUpData = (data) => {
   }
 };
 
+const validateUpdateProfileData = (data) => {
+  const allowedUpdateFields = [
+    "firstName",
+    "lastName",
+    "profilePhoto",
+    "bio",
+    "age",
+    "experienceInYears",
+    "gender",
+    "skills",
+    "github",
+  ];
+
+  const isEditValid = Object.keys(data).every((field) =>
+    allowedUpdateFields.includes(field),
+  );
+
+  return isEditValid
+};
+
 module.exports = {
   validateSignUpData,
+  validateUpdateProfileData,
 };
