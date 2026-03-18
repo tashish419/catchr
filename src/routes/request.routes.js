@@ -1,15 +1,16 @@
 const express = require("express");
 const router = express.Router();
 const { userAuth } = require("../middlewares/auth.middleware");
+const {
+  sendConnectionRequestController,
+  reviewConnectionRequestController,
+} = require("../controllers/request.controller");
 
-router.post("/sendConnectionRequest", userAuth, async (req, res) => {
-  try {
-    const user = req.user;
-    res.send(user.firstName + " Connection request sent!");
-  } catch (error) {
-    console.log("Error:", error.message);
-    res.status(400).send("ERROR : " + error.message);
-  }
-});
+router.post("/send/:status/:userId", userAuth, sendConnectionRequestController);
+router.post(
+  "/review/:status/:requestId",
+  userAuth,
+  reviewConnectionRequestController,
+);
 
 module.exports = router;

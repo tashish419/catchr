@@ -22,6 +22,9 @@
   user.controller.js
   connectionRequest.controller.js
 
+- After password update Invalidate existing sessions(User must login again) - clear cookie
+- **NOTE: MongoDB automatically apply indexing to the field if unique is true**
+
 - Always create schema methods whereever possible, for example:
   1. Create userSchema methods to validate password, to create jwt for particular.
      How would you find the oppurtinity?
@@ -132,7 +135,6 @@ Example : validatePassword : findByEmail
 
 ## connectionRequest
 
-- POST /request/:userId
-- POST /request/send/ignored/:userId
+- POST /request/send/:status/:userId
 - POST /request/review/accepted/:requestId
 - POST /request/review/rejected/:requestId
