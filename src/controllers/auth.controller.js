@@ -1,6 +1,7 @@
 const User = require("../models/user.model");
 const { validateSignUpData } = require("../utils/validation");
 const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt")
 
 const signupController = async (req, res) => {
   try {

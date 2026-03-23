@@ -24,8 +24,13 @@
 
 - After password update Invalidate existing sessions(User must login again) - clear cookie
 - **NOTE: MongoDB automatically apply indexing to the field if unique is true**
+- Anytime you send a response early:
+  res.send()
+  res.json()
+  res.status(...).json()
+  ➡️ Always use **return**, Because res.send()/res.json() does not stop execution, and without return it can lead to multiple responses and 'headers already sent' errors
 
-- Always create schema methods whereever possible, for example:
+- Always create **schema methods** wherever possible, for example:
   1. Create userSchema methods to validate password, to create jwt for particular.
      How would you find the oppurtinity?
 
@@ -112,6 +117,10 @@ userSchema.methods.validatePassword = async function (passwordInputByUser) {
 Attached to : Document : Model
 Called using : user.method() : User.method()
 Example : validatePassword : findByEmail
+
+# REF & populate
+
+- ref is used for refernce and populate is to decide what to be sent in place of refrenced id.
 
 # catchr APIs
 
